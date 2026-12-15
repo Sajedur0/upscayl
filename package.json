@@ -244,6 +244,7 @@
     "firebase": "^11.1.0",
     "gray-matter": "^4.0.3",
     "jotai": "^2.11.0",
+    "koffi": "^3.5.0",
     "lucide-react": "^0.469.0",
     "posthog-js": "^1.203.2",
     "react-compare-slider": "^3.1.0",

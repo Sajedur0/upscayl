@@ -29,9 +29,22 @@ app.on("ready", async () => {
   await prepareNext("./renderer");
 
   app.whenReady().then(() => {
+    // Custom file protocol: serves local files selected by the user (e.g.
+    // images in the viewer). Normalize the path and reject traversal attempts
+    // (`..`) so a crafted file:// URL cannot escape the intended location.
     protocol.registerFileProtocol("file", (request, callback) => {
-      const pathname = decodeURI(request.url.replace("file:///", ""));
-      callback(pathname);
+      try {
+        const decoded = decodeURI(request.url.replace("file:///", ""));
+        const normalized = path.normalize(decoded);
+        if (normalized.startsWith("..")) {
+          callback({ error: -3 }); // ERR_FILE_NOT_FOUND
+          return;
+        }
+        callback(normalized);
+      } catch (error) {
+        logit("🚨 Invalid file protocol request: ", error);
+        callback({ error: -3 });
+      }
     });
     protocol.registerFileProtocol("public", (request, callback) => {
       const filePath = decodeURI(request.url.replace("public:///", ""));

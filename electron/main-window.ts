@@ -22,8 +22,9 @@ const createMainWindow = () => {
     show: false,
     backgroundColor: "#171717",
     webPreferences: {
-      nodeIntegration: true,
-      nodeIntegrationInWorker: true,
+      nodeIntegration: false,
+      nodeIntegrationInWorker: false,
+      contextIsolation: true,
       webSecurity: false,
       preload: join(__dirname, "preload.js"),
     },

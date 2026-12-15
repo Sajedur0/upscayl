@@ -127,17 +127,20 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
 
     const onData = (data: string) => {
       logit(data.toString());
-      mainWindow.setProgressBar(parseFloat(data.slice(0, data.length)) / 100);
-      data = data.toString();
-      mainWindow.webContents.send(
-        ELECTRON_COMMANDS.UPSCAYL_PROGRESS,
-        data.toString(),
-      );
-      if (data.includes("Error") || data.includes("failed")) {
+      const output = data.toString();
+      // Extract the first numeric token as the progress percentage (e.g. "10"
+      // or "10.5") so non-numeric progress lines do not produce NaN.
+      const match = output.match(/-?\d+(\.\d+)?/);
+      const progress = match ? parseFloat(match[0]) : NaN;
+      if (!isNaN(progress)) {
+        mainWindow.setProgressBar(Math.min(Math.max(progress, 0), 100) / 100);
+      }
+      mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_PROGRESS, output);
+      if (output.includes("Error") || output.includes("failed")) {
         upscayl.kill();
         failed = true;
-        onError(data);
-      } else if (data.includes("Resizing")) {
+        onError(output);
+      } else if (output.includes("Resizing")) {
         mainWindow.webContents.send(ELECTRON_COMMANDS.SCALING_AND_CONVERTING);
       }
     };
